@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'"
+    />
+    <title>Reading and ear alpha · CORTEX X</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        padding: 34px 5% 60px;
+        max-width: 1140px;
+        background: #131210;
+        color: #f5f1e8;
+        font:
+          16px/1.52 'Segoe UI',
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      .controls,
+      .key {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1em;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-bottom: 18px;
+        border-bottom: 1px solid #45413d;
+      }
+      header strong {
+        letter-spacing: 0.13em;
+      }
+      small,
+      header span {
+        color: #ef9768;
+        font:
+          12px Consolas,
+          monospace;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      h1,
+      h2 {
+        letter-spacing: -0.04em;
+        line-height: 1.14;
+      }
+      h1 {
+        font-size: clamp(35px, 6vw, 62px);
+        margin: 35px 0 14px;
+      }
+      h2 {
+        font-size: 28px;
+        margin: 9px 0 15px;
+      }
+      p {
+        color: #cdc7be;
+        max-width: 82ch;
+        margin: 12px 0;
+      }
+      b {
+        color: #fff;
+      }
+      section {
+        margin: 32px 0;
+        padding-top: 26px;
+        border-top: 1px solid #45413d;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        padding: 12px 14px;
+        text-align: right;
+        border-bottom: 1px solid #37332e;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      th {
+        font-size: 13px;
+        color: #c5c0b7;
+        font-weight: 500;
+      }
+      tbody tr:last-child {
+        background: #22221c;
+      }
+      #models tbody tr:last-child {
+        color: #bbdfc8;
+      }
+      .controls {
+        background: #211f1c;
+        border: 1px solid #413e39;
+        padding: 14px 20px;
+        border-radius: 10px;
+        margin: 18px 0;
+      }
+      input {
+        accent-color: #f99458;
+        vertical-align: middle;
+      }
+      input[type='range'] {
+        width: 145px;
+        margin: 0 12px;
+      }
+      button {
+        font: inherit;
+        background: none;
+        border: 1px solid #686056;
+        color: inherit;
+        border-radius: 6px;
+        padding: 5px 12px;
+        cursor: pointer;
+      }
+      .key {
+        font-size: 14px;
+        color: #d0c8be;
+        justify-content: flex-start;
+      }
+      .key span:before {
+        content: '';
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--dot);
+        margin-right: 7px;
+      }
+      #plot {
+        height: auto;
+        min-width: 580px;
+        width: 100%;
+        display: block;
+      }
+      aside {
+        border-left: 3px solid #eda57c;
+        padding: 6px 20px;
+        margin: 20px 0;
+        background: #201e1a;
+      }
+      footer {
+        padding-top: 16px;
+        font-size: 14px;
+        color: #beb6ad;
+      }
+      @media print {
+        body {
+          background: white;
+          color: #222;
+          padding: 0;
+          font-size: 12px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        h2 {
+          font-size: 20px;
+        }
+        b,
+        small,
+        th,
+        p,
+        footer,
+        .key,
+        header span,
+        #models tbody tr:last-child {
+          color: #222;
+        }
+        .controls,
+        aside,
+        tbody tr:last-child {
+          background: #eee;
+        }
+        .controls button {
+          display: none;
+        }
+        section {
+          break-inside: avoid;
+        }
+        #plot {
+          background: #191815;
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><strong>CORTEX X</strong><span>Muse 2 &nbsp; / &nbsp; Offline review</span></header>
+    <h1>Reading and ear alpha</h1>
+    <p>
+      Can the signals behind the ears help distinguish reading from closing your eyes? This replay
+      uses the original guided models on later two-second windows. The models never trained on these
+      rounds.
+    </p>
+    <aside><p id="summary"></p></aside>
+    <section>
+      <small>01 &nbsp; / &nbsp; Saved movement rounds</small>
+      <h2>How often does each model score a window as closed?</h2>
+      <p>
+        Lower is better for the three eyes-open activities. Higher is better for the closed-eye
+        activity. The blend gives each model half the vote.
+      </p>
+      <div class="controls">
+        <label><input id="screen" type="checkbox" /> Exclude possible eye movements</label>
+        <label
+          >Score cutoff <input id="cut" type="range" min="35" max="85" step="1" value="50" /><output
+            id="value"
+            >50%</output
+          ></label
+        >
+        <button id="reset">Reset</button>
+      </div>
+      <div class="scroll">
+        <table id="models">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Fixed gaze</th>
+              <th>Reading</th>
+              <th>Glances</th>
+              <th>Eyes closed</th>
+              <th>Balanced accuracy</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="count"></p>
+      <h2>Individual reading windows</h2>
+      <div class="key">
+        <span style="--dot: #ff9762">Relative power</span
+        ><span style="--dot: #8dd8b5">Equal blend</span> <span style="--dot: #ada89e">Cutoff</span>
+      </div>
+      <div class="scroll">
+        <svg
+          id="plot"
+          viewBox="0 0 880 238"
+          role="img"
+          aria-label="Reading scores by round. Orange points show Relative power and green points show the blend."
+        ></svg>
+      </div>
+      <p>
+        Each line connects two scores for the same window. The horizontal line sets the
+        single-window cutoff. Live calls also require a rolling average of at least 65% and three
+        recent scores at or above 55%. The saved two-second windows lack the half-second updates
+        needed to replay that rule.
+      </p>
+    </section>
+    <section>
+      <small>02 &nbsp; / &nbsp; Feature comparison</small>
+      <h2>What looked similar?</h2>
+      <p>
+        These medians use all accepted windows at the original 50% cutoff. Ear alpha combines TP9
+        and TP10 using the geometric mean. Beta share averages the four sensors.
+      </p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Group</th>
+              <th>Windows</th>
+              <th>Ear alpha power</th>
+              <th>Ear alpha share</th>
+              <th>Beta share</th>
+              <th>Motion flags</th>
+            </tr>
+          </thead>
+          <tbody id="features"></tbody>
+        </table>
+      </div>
+      <p id="terms"></p>
+      <p>
+        Power is in the app’s spectral units. Alpha spans 8 to under 13 Hz and beta spans 13 to
+        under 30 Hz. These associations describe this model and session. They cannot establish which
+        eye movements occurred.
+      </p>
+    </section>
+    <section>
+      <small>03 &nbsp; / &nbsp; Checks against overfitting</small>
+      <h2>Does the gain carry over?</h2>
+      <p id="history"></p>
+      <p id="recent"></p>
+      <p>
+        The live comparison saved raw labels and final calls only. The original signals and
+        intermediate scores are unavailable for the blend. Repeated windows within a round are
+        related, and the blend was explored after reviewing the data. A separate test on fresh cues
+        would be needed to measure live benefit.
+      </p>
+    </section>
+    <footer>
+      Local analysis only &nbsp; · &nbsp; No headset, profile changes or network connection
+      required.
+    </footer>
+    <script>
+      const data = __RESULT__
+      const $ = (id) => document.getElementById(id),
+        pct = (x) => (x == null ? '—' : (100 * x).toFixed(1) + '%'),
+        names = ['Relative power', 'Ear alpha', 'Equal blend']
+      const row = (a) => '<tr>' + a.map((t) => '<td>' + t + '</td>').join('') + '</tr>'
+      const blend = data.power.map((x, i) => (x + data.ear[i]) / 2),
+        idx = data.cues.map((_, i) => i)
+      function draw() {
+        const t = +$('cut').value / 100
+        $('value').value = Math.round(100 * t) + '%'
+        const active = idx.filter((i) => !$('screen').checked || !data.motion[i])
+        $('models').tBodies[0].innerHTML = [data.power, data.ear, blend]
+          .map((ps, j) => {
+            let hits = 0,
+              pos = 0,
+              err = 0,
+              neg = 0
+            const cols = ['focus', 'read', 'glance', 'shut'].map((k) => {
+              const q = active.filter((i) => data.cues[i] === k),
+                n = q.filter((i) => ps[i] >= t).length
+              if (k === 'shut') {
+                hits = n
+                pos = q.length
+              } else {
+                err += n
+                neg += q.length
+              }
+              return n + ' / ' + q.length
+            })
+            return row([
+              names[j],
+              ...cols,
+              pos && neg ? pct((1 - err / neg + hits / pos) / 2) : '—',
+            ])
+          })
+          .join('')
+        $('count').textContent =
+          active.length +
+          ' of ' +
+          idx.length +
+          ' windows shown. Balanced accuracy averages the open and closed success rates.'
+        const read = idx.filter((i) => data.cues[i] === 'read'),
+          y = (p) => 194 - 166 * p,
+          x = (j) => 58 + (797 * (j + 0.5)) / read.length
+        let svg = ''
+        for (const p of [0, 0.25, 0.5, 0.75, 1])
+          svg +=
+            '<text x="2" y="' +
+            (y(p) + 4) +
+            '" fill="#bbb6ae" font-size="12">' +
+            Math.round(p * 100) +
+            '%</text><path stroke="#433f39" d="M54 ' +
+            y(p) +
+            'H861"/>'
+        svg += '<path stroke="#ada89e" stroke-dasharray="5 4" d="M54 ' + y(t) + 'H861"/>'
+        for (const r of new Set(read.map((i) => data.rounds[i]))) {
+          const a = read.map((i, j) => (data.rounds[i] === r ? j : -1)).filter((j) => j >= 0)
+          svg +=
+            '<text text-anchor="middle" x="' +
+            x((a[0] + a[a.length - 1]) / 2) +
+            '" y="222" fill="#cbc6bd" font-size="13">Round ' +
+            r +
+            '</text>'
+          if (a[0]) svg += '<path stroke="#605851" d="M' + x(a[0] - 0.5) + ' 20V200"/>'
+        }
+        read.forEach((i, j) => {
+          if (!active.includes(i)) return
+          const a = y(data.power[i]),
+            b = y(blend[i])
+          svg +=
+            '<g transform="translate(' +
+            x(j) +
+            ' 0)"><title>Round ' +
+            data.rounds[i] +
+            ' · Relative power ' +
+            pct(data.power[i]) +
+            ' · Blend ' +
+            pct(blend[i]) +
+            '</title><path stroke="#7f7971" stroke-width="2" d="M-4 ' +
+            a +
+            'L4 ' +
+            b +
+            '"/><circle cx="-4" cy="' +
+            a +
+            '" r="4.5" fill="#ff9762"/><circle cx="4" cy="' +
+            b +
+            '" r="4.5" fill="#8dd8b5"/></g>'
+        })
+        $('plot').innerHTML = svg
+      }
+      $('cut').oninput = $('screen').onchange = draw
+      $('reset').onclick = () => {
+        $('screen').checked = false
+        $('cut').value = 50
+        draw()
+      }
+      const [rp, ea, mix] = data.results.all.map((r) => r.by_cue)
+      $('summary').textContent =
+        'At the 50% cutoff, Relative power marked ' +
+        rp.read.join(' of ') +
+        ' reading windows as closed. The blend marked ' +
+        mix.read.join(' of ') +
+        '. It detected ' +
+        mix.shut.join(' of ') +
+        ' closed-eye windows, compared with ' +
+        rp.shut.join(' of ') +
+        ' for Relative power.'
+      $('features').innerHTML = ['open_read', 'false_read', 'shut']
+        .map((k, j) => {
+          const s = data.signals[k],
+            v = s.medians
+          return row([
+            ['Reading scored open', 'Reading scored closed', 'Eyes closed'][j],
+            s.n,
+            ...(v ? [v[0].toFixed(1), pct(v[1]), pct(v[2])] : ['—', '—', '—']),
+            s.motion,
+          ])
+        })
+        .join('')
+      const d = data.contribution
+      if (d)
+        $('terms').textContent =
+          'Average changes to the Relative power score between correct and misclassified reading windows, in log odds, were ' +
+          Object.entries(d)
+            .map(([k, v]) => k + ' ' + (v > 0 ? '+' : '') + v.toFixed(2))
+            .join(', ') +
+          '. Positive values push toward closed.'
+      $('history').textContent =
+        'On the earlier guided calibration, holding out four consecutive rounds at a time gave ' +
+        names.map((k, i) => k + ' ' + pct(data.original_cv[i])).join(', ') +
+        '. The cutoff was 50%.'
+      const s = data.recent.regularized
+      $('recent').textContent = s.raw[1]
+        ? 'On the separate fresh reading test, Relative power marked ' +
+          s.raw.join(' of ') +
+          ' usable windows as closed before smoothing. The final output was ' +
+          s.calls[0] +
+          ' open, ' +
+          s.calls[1] +
+          ' closed and ' +
+          s.calls[2] +
+          ' withheld.'
+        : 'There are no usable reading checks from a fresh test.'
+      draw()
+    </script>
+  </body>
+</html>

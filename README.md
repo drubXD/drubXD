@@ -1,12 +1,13 @@
 # Dhruv Ladani · Biomedical engineering projects
 
-I build software that helps people interact with medical images, symptom data, and wearable signals. These three projects are featured on [my portfolio](https://dhruvladani.com/#projects).
+I build software that helps people interact with medical images, symptom data, and wearable signals. You can also explore [my portfolio](https://dhruvladani.com/#projects).
 
 | Project | What you can do | Demo |
 | --- | --- | --- |
 | [Pulse · Symptom check-in](pulse/) | Describe symptoms in your own words, add health context, and review guidance on when to seek care. | [Watch Pulse](https://dhruvladani.com/pulse-demo) |
 | [Cortex · MRI brain explorer](cortex/) | Rotate a 3D cortical surface, explore a highlighted region, and inspect a local scan one slice at a time. | [Watch Cortex](https://dhruvladani.com/cortex-demo) |
 | [Thought to action · Muse blink controller](muse/) | Use a Muse 2 headset to turn a blink into a jump in Chrome Dinosaur. | [Watch Muse](https://www.youtube.com/watch?v=RmzZJDpHN5w) |
+| [CORTEX X · EEG brain-computer interface](cortex-x/) | Watch four EEG channels in real time, spell hands-free, and steer a simulated rover by opening and closing your eyes. | [Try the simulation](#cortex-x) |
 
 ## Get the projects
 
@@ -64,3 +65,22 @@ python muse/blink.py --demo
 4. Open `chrome://dino` in Chrome. Run `python muse/blink.py --keyboard`, then focus the game. Blink to jump. Ctrl+C in the terminal stops the controller.
 
 Electrode contact and other muscle movements can affect detection. [Original illustrated build guide](https://medium.com/@dhruvl/playing-the-dinosaur-game-using-mind-control-6267dbf45528)
+
+## CORTEX X
+
+CORTEX X uses a Muse 2 headset to learn how your EEG changes when you open and close your eyes. Every five seconds, the app counts the predictions from clean signals. The majority vote moves the rover forward or turns it left. In the speller, the same vote advances the highlight or selects a group of letters.
+
+**Try it without a headset**
+
+Use Windows and Python 3.12. Run these commands in PowerShell from the repository root. The web interface is already built.
+
+```powershell
+cd cortex-x
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe launch.py
+```
+
+Open [CORTEX X locally](http://127.0.0.1:8746/), select **Explore simulation**, and open **Live EEG** to see four simulated signals. To use your own signals, connect a Muse 2 over Bluetooth and complete guided calibration before trying **Communication** or **Robotics**.
+
+[Recording and calibration guide](cortex-x/README.md) · [Standalone repository](https://github.com/drubXD/CORTEX-X)
